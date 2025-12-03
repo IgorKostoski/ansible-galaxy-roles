@@ -1,0 +1,658 @@
+[DEPRECATION WARNING]: community.general.yaml has been deprecated. The plugin 
+has been superseded by the the option `result_format=yaml` in callback plugin 
+ansible.builtin.default from ansible-core 2.13 onwards. This feature will be 
+removed from community.general in version 13.0.0. Deprecation warnings can be 
+disabled by setting deprecation_warnings=False in ansible.cfg.
+Using /Users/igorkostoski/Desktop/otusDevOpsCourse/otusAnsible/homework_1/ansible.cfg as config file
+
+PLAY [Deploy Go Application on Yandex Cloud] ***********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [host01]
+
+TASK [Ping host] ***************************************************************
+ok: [host01] => changed=false 
+  ping: pong
+
+TASK [Updating package cache] **************************************************
+ok: [host01] => changed=false 
+  cache_update_time: 1764785143
+  cache_updated: false
+
+TASK [Installing essential packages] *******************************************
+ok: [host01] => changed=false 
+  cache_update_time: 1764785143
+  cache_updated: false
+
+TASK [Setting timezone] ********************************************************
+ok: [host01] => changed=false
+
+TASK [Check if Go is already installed] ****************************************
+ok: [host01] => changed=false 
+  stat:
+    atime: 1764785260.6817627
+    attr_flags: e
+    attributes:
+    - extents
+    block_size: 4096
+    blocks: 24216
+    charset: binary
+    checksum: 48fa858f83ab57440c3a6f3c3ff1d73228a310e0
+    ctime: 1764785205.9777303
+    dev: 64513
+    device_type: 0
+    executable: true
+    exists: true
+    gid: 0
+    gr_name: root
+    inode: 290348
+    isblk: false
+    ischr: false
+    isdir: false
+    isfifo: false
+    isgid: false
+    islnk: false
+    isreg: true
+    issock: false
+    isuid: false
+    mimetype: application/x-executable
+    mode: '0755'
+    mtime: 1701292906.0
+    nlink: 1
+    path: /usr/local/go/bin/go
+    pw_name: root
+    readable: true
+    rgrp: true
+    roth: true
+    rusr: true
+    size: 12395757
+    uid: 0
+    version: '3322660282'
+    wgrp: false
+    woth: false
+    writeable: true
+    wusr: true
+    xgrp: true
+    xoth: true
+    xusr: true
+
+TASK [Add Go to PATH] **********************************************************
+ok: [host01] => changed=false 
+  checksum: c522249f1d56558b082d411dc6347fcc33b5760c
+  dest: /etc/profile.d/go.sh
+  gid: 0
+  group: root
+  mode: '0644'
+  owner: root
+  path: /etc/profile.d/go.sh
+  size: 89
+  state: file
+  uid: 0
+
+TASK [Creating application user] ***********************************************
+ok: [host01] => changed=false 
+  append: false
+  comment: Go Application User
+  group: 999
+  home: /opt/goapp
+  move_home: false
+  name: goapp
+  shell: /bin/bash
+  state: present
+  uid: 1001
+
+TASK [Creating application directory] ******************************************
+ok: [host01] => changed=false 
+  gid: 999
+  group: goapp
+  mode: '0755'
+  owner: goapp
+  path: /opt/goapp
+  size: 4096
+  state: directory
+  uid: 1001
+
+TASK [Creting logs directory] **************************************************
+ok: [host01] => changed=false 
+  gid: 999
+  group: goapp
+  mode: '0755'
+  owner: goapp
+  path: /opt/goapp/logs
+  size: 4096
+  state: directory
+  uid: 1001
+
+TASK [Copying Go application files] ********************************************
+ok: [host01] => (item=main.go) => changed=false 
+  ansible_loop_var: item
+  checksum: cf742660571a23a20fc39e349e0b13cb0c47880c
+  dest: /opt/goapp/main.go
+  gid: 999
+  group: goapp
+  item: main.go
+  mode: '0644'
+  owner: goapp
+  path: /opt/goapp/main.go
+  size: 1071
+  state: file
+  uid: 1001
+ok: [host01] => (item=go.mod) => changed=false 
+  ansible_loop_var: item
+  checksum: 0ea969108158927010746e1b2a2ba0d146f93c82
+  dest: /opt/goapp/go.mod
+  gid: 999
+  group: goapp
+  item: go.mod
+  mode: '0644'
+  owner: goapp
+  path: /opt/goapp/go.mod
+  size: 58
+  state: file
+  uid: 1001
+
+TASK [Creating welcome.txt file] ***********************************************
+ok: [host01] => changed=false 
+  checksum: 8b734ca6a3039b5da0fa5b14bdc48945cbb94c63
+  dest: /opt/goapp/welcome.txt
+  gid: 999
+  group: goapp
+  mode: '0644'
+  owner: goapp
+  path: /opt/goapp/welcome.txt
+  size: 64
+  state: file
+  uid: 1001
+
+TASK [Building Go application] *************************************************
+ok: [host01] => changed=false 
+  cmd: |-
+    export PATH=$PATH:/usr/local/go/bin
+    cd /opt/goapp
+    /usr/local/go/bin/go build -o goapp main.go
+  delta: null
+  end: null
+  msg: Did not run command since '/opt/goapp/goapp' exists
+  rc: 0
+  start: null
+  stderr: ''
+  stderr_lines: <omitted>
+  stdout: skipped, since /opt/goapp/goapp exists
+  stdout_lines: <omitted>
+
+TASK [Checking Go application binary] ******************************************
+ok: [host01] => changed=false 
+  stat:
+    atime: 1764785284.921777
+    attr_flags: e
+    attributes:
+    - extents
+    block_size: 4096
+    blocks: 13248
+    charset: binary
+    checksum: 44199044a65dc13c9258689066428864c5924aae
+    ctime: 1764785282.969776
+    dev: 64513
+    device_type: 0
+    executable: true
+    exists: true
+    gid: 999
+    gr_name: goapp
+    inode: 518428
+    isblk: false
+    ischr: false
+    isdir: false
+    isfifo: false
+    isgid: false
+    islnk: false
+    isreg: true
+    issock: false
+    isuid: false
+    mimetype: application/x-executable
+    mode: '0775'
+    mtime: 1764785282.969776
+    nlink: 1
+    path: /opt/goapp/goapp
+    pw_name: goapp
+    readable: true
+    rgrp: true
+    roth: true
+    rusr: true
+    size: 6782734
+    uid: 1001
+    version: '1497801266'
+    wgrp: true
+    woth: false
+    writeable: true
+    wusr: true
+    xgrp: true
+    xoth: true
+    xusr: true
+
+TASK [Displaying Go application binary status] *********************************
+ok: [host01] => 
+  msg: 'Binary app : True'
+
+TASK [Creating systemd service file for Go application] ************************
+ok: [host01] => changed=false 
+  checksum: 637f0b2eb5437285903018dad8150e8a52e18a31
+  dest: /etc/systemd/system/goapp.service
+  gid: 0
+  group: root
+  mode: '0644'
+  owner: root
+  path: /etc/systemd/system/goapp.service
+  size: 361
+  state: file
+  uid: 0
+
+TASK [Reloading systemd daemon] ************************************************
+ok: [host01] => changed=false 
+  name: null
+  status: {}
+
+TASK [Enabling and starting Go application service] ****************************
+ok: [host01] => changed=false 
+  enabled: true
+  name: goapp
+  state: started
+  status:
+    ActiveEnterTimestamp: Wed 2025-12-03 21:08:20 MSK
+    ActiveEnterTimestampMonotonic: '477334358'
+    ActiveExitTimestamp: n/a
+    ActiveExitTimestampMonotonic: '0'
+    ActiveState: active
+    After: network.target system.slice basic.target -.mount sysinit.target
+    AllowIsolate: 'no'
+    AssertResult: 'yes'
+    AssertTimestamp: Wed 2025-12-03 21:08:20 MSK
+    AssertTimestampMonotonic: '477332833'
+    Before: multi-user.target shutdown.target
+    BlockIOAccounting: 'no'
+    BlockIOWeight: '[not set]'
+    CPUAccounting: 'yes'
+    CPUAffinityFromNUMA: 'no'
+    CPUQuotaPerSecUSec: infinity
+    CPUQuotaPeriodUSec: infinity
+    CPUSchedulingPolicy: '0'
+    CPUSchedulingPriority: '0'
+    CPUSchedulingResetOnFork: 'no'
+    CPUShares: '[not set]'
+    CPUUsageNSec: '18636000'
+    CPUWeight: '[not set]'
+    CacheDirectoryMode: '0755'
+    CanFreeze: 'yes'
+    CanIsolate: 'no'
+    CanReload: 'no'
+    CanStart: 'yes'
+    CanStop: 'yes'
+    CapabilityBoundingSet: cap_chown cap_dac_override cap_dac_read_search cap_fowner cap_fsetid cap_kill cap_setgid cap_setuid cap_setpcap cap_linux_immutable cap_net_bind_service cap_net_broadcast cap_net_admin cap_net_raw cap_ipc_lock cap_ipc_owner cap_sys_module cap_sys_rawio cap_sys_chroot cap_sys_ptrace cap_sys_pacct cap_sys_admin cap_sys_boot cap_sys_nice cap_sys_resource cap_sys_time cap_sys_tty_config cap_mknod cap_lease cap_audit_write cap_audit_control cap_setfcap cap_mac_override cap_mac_admin cap_syslog cap_wake_alarm cap_block_suspend cap_audit_read cap_perfmon cap_bpf cap_checkpoint_restore
+    CleanResult: success
+    CollectMode: inactive
+    ConditionResult: 'yes'
+    ConditionTimestamp: Wed 2025-12-03 21:08:20 MSK
+    ConditionTimestampMonotonic: '477332831'
+    ConfigurationDirectoryMode: '0755'
+    Conflicts: shutdown.target
+    ControlGroup: /system.slice/goapp.service
+    ControlPID: '0'
+    CoredumpFilter: '0x33'
+    DefaultDependencies: 'yes'
+    DefaultMemoryLow: '0'
+    DefaultMemoryMin: '0'
+    Delegate: 'no'
+    Description: Go Application deployed via Ansible
+    DevicePolicy: auto
+    DynamicUser: 'no'
+    Environment: PORT=8080
+    ExecMainCode: '0'
+    ExecMainExitTimestamp: n/a
+    ExecMainExitTimestampMonotonic: '0'
+    ExecMainPID: '6119'
+    ExecMainStartTimestamp: Wed 2025-12-03 21:08:20 MSK
+    ExecMainStartTimestampMonotonic: '477333912'
+    ExecMainStatus: '0'
+    ExecStart: '{ path=/opt/goapp/goapp ; argv[]=/opt/goapp/goapp ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }'
+    ExecStartEx: '{ path=/opt/goapp/goapp ; argv[]=/opt/goapp/goapp ; flags= ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }'
+    FailureAction: none
+    FileDescriptorStoreMax: '0'
+    FinalKillSignal: '9'
+    FragmentPath: /etc/systemd/system/goapp.service
+    FreezerState: running
+    GID: '999'
+    GuessMainPID: 'yes'
+    IOAccounting: 'no'
+    IOReadBytes: '18446744073709551615'
+    IOReadOperations: '18446744073709551615'
+    IOSchedulingClass: '2'
+    IOSchedulingPriority: '4'
+    IOWeight: '[not set]'
+    IOWriteBytes: '18446744073709551615'
+    IOWriteOperations: '18446744073709551615'
+    IPAccounting: 'no'
+    IPEgressBytes: '[no data]'
+    IPEgressPackets: '[no data]'
+    IPIngressBytes: '[no data]'
+    IPIngressPackets: '[no data]'
+    Id: goapp.service
+    IgnoreOnIsolate: 'no'
+    IgnoreSIGPIPE: 'yes'
+    InactiveEnterTimestamp: n/a
+    InactiveEnterTimestampMonotonic: '0'
+    InactiveExitTimestamp: Wed 2025-12-03 21:08:20 MSK
+    InactiveExitTimestampMonotonic: '477334358'
+    InvocationID: 249bce13e1614e68a7be1f0dc70480e6
+    JobRunningTimeoutUSec: infinity
+    JobTimeoutAction: none
+    JobTimeoutUSec: infinity
+    KeyringMode: private
+    KillMode: control-group
+    KillSignal: '15'
+    LimitAS: infinity
+    LimitASSoft: infinity
+    LimitCORE: infinity
+    LimitCORESoft: '0'
+    LimitCPU: infinity
+    LimitCPUSoft: infinity
+    LimitDATA: infinity
+    LimitDATASoft: infinity
+    LimitFSIZE: infinity
+    LimitFSIZESoft: infinity
+    LimitLOCKS: infinity
+    LimitLOCKSSoft: infinity
+    LimitMEMLOCK: '65536'
+    LimitMEMLOCKSoft: '65536'
+    LimitMSGQUEUE: '819200'
+    LimitMSGQUEUESoft: '819200'
+    LimitNICE: '0'
+    LimitNICESoft: '0'
+    LimitNOFILE: '524288'
+    LimitNOFILESoft: '1024'
+    LimitNPROC: '7690'
+    LimitNPROCSoft: '7690'
+    LimitRSS: infinity
+    LimitRSSSoft: infinity
+    LimitRTPRIO: '0'
+    LimitRTPRIOSoft: '0'
+    LimitRTTIME: infinity
+    LimitRTTIMESoft: infinity
+    LimitSIGPENDING: '7690'
+    LimitSIGPENDINGSoft: '7690'
+    LimitSTACK: infinity
+    LimitSTACKSoft: '8388608'
+    LoadState: loaded
+    LockPersonality: 'no'
+    LogLevelMax: '-1'
+    LogRateLimitBurst: '0'
+    LogRateLimitIntervalUSec: '0'
+    LogsDirectoryMode: '0755'
+    MainPID: '6119'
+    ManagedOOMMemoryPressure: auto
+    ManagedOOMMemoryPressureLimit: '0'
+    ManagedOOMPreference: none
+    ManagedOOMSwap: auto
+    MemoryAccounting: 'yes'
+    MemoryAvailable: infinity
+    MemoryCurrent: '1175552'
+    MemoryDenyWriteExecute: 'no'
+    MemoryHigh: infinity
+    MemoryLimit: infinity
+    MemoryLow: '0'
+    MemoryMax: infinity
+    MemoryMin: '0'
+    MemorySwapMax: infinity
+    MountAPIVFS: 'no'
+    NFileDescriptorStore: '0'
+    NRestarts: '0'
+    NUMAPolicy: n/a
+    Names: goapp.service
+    NeedDaemonReload: 'no'
+    Nice: '0'
+    NoNewPrivileges: 'no'
+    NonBlocking: 'no'
+    NotifyAccess: none
+    OOMPolicy: stop
+    OOMScoreAdjust: '0'
+    OnFailureJobMode: replace
+    OnSuccessJobMode: fail
+    Perpetual: 'no'
+    PrivateDevices: 'no'
+    PrivateIPC: 'no'
+    PrivateMounts: 'no'
+    PrivateNetwork: 'no'
+    PrivateTmp: 'no'
+    PrivateUsers: 'no'
+    ProcSubset: all
+    ProtectClock: 'no'
+    ProtectControlGroups: 'no'
+    ProtectHome: 'no'
+    ProtectHostname: 'no'
+    ProtectKernelLogs: 'no'
+    ProtectKernelModules: 'no'
+    ProtectKernelTunables: 'no'
+    ProtectProc: default
+    ProtectSystem: 'no'
+    RefuseManualStart: 'no'
+    RefuseManualStop: 'no'
+    ReloadResult: success
+    RemainAfterExit: 'no'
+    RemoveIPC: 'no'
+    Requires: sysinit.target -.mount system.slice
+    RequiresMountsFor: /opt/goapp
+    Restart: on-failure
+    RestartKillSignal: '15'
+    RestartUSec: 10s
+    RestrictNamespaces: 'no'
+    RestrictRealtime: 'no'
+    RestrictSUIDSGID: 'no'
+    Result: success
+    RootDirectoryStartOnly: 'no'
+    RuntimeDirectoryMode: '0755'
+    RuntimeDirectoryPreserve: 'no'
+    RuntimeMaxUSec: infinity
+    SameProcessGroup: 'no'
+    SecureBits: '0'
+    SendSIGHUP: 'no'
+    SendSIGKILL: 'yes'
+    Slice: system.slice
+    StandardError: append
+    StandardInput: 'null'
+    StandardOutput: append
+    StartLimitAction: none
+    StartLimitBurst: '5'
+    StartLimitIntervalUSec: 10s
+    StartupBlockIOWeight: '[not set]'
+    StartupCPUShares: '[not set]'
+    StartupCPUWeight: '[not set]'
+    StartupIOWeight: '[not set]'
+    StateChangeTimestamp: Wed 2025-12-03 21:08:20 MSK
+    StateChangeTimestampMonotonic: '477334358'
+    StateDirectoryMode: '0755'
+    StatusErrno: '0'
+    StopWhenUnneeded: 'no'
+    SubState: running
+    SuccessAction: none
+    SyslogFacility: '3'
+    SyslogLevel: '6'
+    SyslogLevelPrefix: 'yes'
+    SyslogPriority: '30'
+    SystemCallErrorNumber: '2147483646'
+    TTYReset: 'no'
+    TTYVHangup: 'no'
+    TTYVTDisallocate: 'no'
+    TasksAccounting: 'yes'
+    TasksCurrent: '5'
+    TasksMax: '2307'
+    TimeoutAbortUSec: 1min 30s
+    TimeoutCleanUSec: infinity
+    TimeoutStartFailureMode: terminate
+    TimeoutStartUSec: 1min 30s
+    TimeoutStopFailureMode: terminate
+    TimeoutStopUSec: 1min 30s
+    TimerSlackNSec: '50000'
+    Transient: 'no'
+    Type: simple
+    UID: '1001'
+    UMask: '0022'
+    UnitFilePreset: enabled
+    UnitFileState: enabled
+    User: goapp
+    UtmpMode: init
+    WantedBy: multi-user.target
+    WatchdogSignal: '6'
+    WatchdogTimestamp: n/a
+    WatchdogTimestampMonotonic: '0'
+    WatchdogUSec: '0'
+    WorkingDirectory: /opt/goapp
+
+TASK [Installing UFW] **********************************************************
+ok: [host01] => changed=false 
+  cache_update_time: 1764785143
+  cache_updated: false
+
+TASK [Allowing SSH through UFW] ************************************************
+ok: [host01] => changed=false 
+  commands:
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  - /usr/sbin/ufw --version
+  - /usr/sbin/ufw allow from any to any port 22 proto tcp
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  msg: |-
+    Status: active
+    Logging: on (low)
+    Default: deny (incoming), allow (outgoing), disabled (routed)
+    New profiles: skip
+  
+    To                         Action      From
+    --                         ------      ----
+    22/tcp                     ALLOW IN    Anywhere
+    8080/tcp                   ALLOW IN    Anywhere
+    22/tcp (v6)                ALLOW IN    Anywhere (v6)
+    8080/tcp (v6)              ALLOW IN    Anywhere (v6)
+
+TASK [Allowing application port through UFW] ***********************************
+ok: [host01] => changed=false 
+  commands:
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  - /usr/sbin/ufw --version
+  - /usr/sbin/ufw allow from any to any port 8080 proto tcp
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  msg: |-
+    Status: active
+    Logging: on (low)
+    Default: deny (incoming), allow (outgoing), disabled (routed)
+    New profiles: skip
+  
+    To                         Action      From
+    --                         ------      ----
+    22/tcp                     ALLOW IN    Anywhere
+    8080/tcp                   ALLOW IN    Anywhere
+    22/tcp (v6)                ALLOW IN    Anywhere (v6)
+    8080/tcp (v6)              ALLOW IN    Anywhere (v6)
+
+TASK [Enabling UFW] ************************************************************
+ok: [host01] => changed=false 
+  commands:
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  - /usr/sbin/ufw -f enable
+  - /usr/sbin/ufw status verbose
+  - /usr/bin/grep -h '^### tuple' /lib/ufw/user.rules /lib/ufw/user6.rules /etc/ufw/user.rules /etc/ufw/user6.rules /var/lib/ufw/user.rules /var/lib/ufw/user6.rules
+  msg: |-
+    Status: active
+    Logging: on (low)
+    Default: deny (incoming), allow (outgoing), disabled (routed)
+    New profiles: skip
+  
+    To                         Action      From
+    --                         ------      ----
+    22/tcp                     ALLOW IN    Anywhere
+    8080/tcp                   ALLOW IN    Anywhere
+    22/tcp (v6)                ALLOW IN    Anywhere (v6)
+    8080/tcp (v6)              ALLOW IN    Anywhere (v6)
+
+TASK [Awaiting application to start] *******************************************
+ok: [host01] => changed=false 
+  elapsed: 5
+  match_groupdict: {}
+  match_groups: []
+  path: null
+  port: 8080
+  search_regex: null
+  state: started
+
+TASK [Checking application health endpoint] ************************************
+ok: [host01] => changed=false 
+  attempts: 1
+  connection: close
+  content: |-
+    OK
+  content_length: '3'
+  content_type: text/plain; charset=utf-8
+  cookies: {}
+  cookies_string: ''
+  date: Wed, 03 Dec 2025 18:16:17 GMT
+  elapsed: 0
+  msg: OK (3 bytes)
+  redirected: false
+  status: 200
+  url: http://localhost:8080/health
+
+TASK [Displaying health check result] ******************************************
+ok: [host01] => 
+  msg: |-
+    App working corectly: OK
+
+TASK [Creating informational file] *********************************************
+ok: [host01] => changed=false 
+  checksum: ec63d605a50c7d53b6de74e6dc0b169a43b4d23e
+  dest: /tmp/hello.txt
+  gid: 0
+  group: root
+  mode: '0644'
+  owner: root
+  path: /tmp/hello.txt
+  size: 60
+  state: file
+  uid: 0
+
+PLAY [Setup Monitoring on Secondary Host] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [host02]
+
+TASK [Ping secondary host] *****************************************************
+ok: [host02] => changed=false 
+  ping: pong
+
+TASK [Updating package cache] **************************************************
+ok: [host02] => changed=false 
+  cache_update_time: 1764785347
+  cache_updated: false
+
+TASK [Creating monitoring user] ************************************************
+ok: [host02] => changed=false 
+  cache_update_time: 1764785347
+  cache_updated: false
+
+TASK [Creating monitoring info file] *******************************************
+ok: [host02] => changed=false 
+  checksum: f238a4f726bf2d1213b5c3a20893813a9cc0881c
+  dest: /tmp/monitoring_info.txt
+  gid: 0
+  group: root
+  mode: '0644'
+  owner: root
+  path: /tmp/monitoring_info.txt
+  size: 72
+  state: file
+  uid: 0
+
+PLAY RECAP *********************************************************************
+host01                     : ok=26   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0   
+host02                     : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
