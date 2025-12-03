@@ -1,0 +1,51 @@
+# Compiled Go binaries
+goapp
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+*.out
+
+# Go workspace
+go.work
+
+# Ansible
+*.retry
+.ansible/
+ansible_facts/
+ansible.log
+
+# Inventory files (created automatically by scripts)
+inventory/hosts.ini
+inventory/hosts.yml
+
+# SSH keys (NEVER commit these!)
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary
+/tmp/
+*.tmp
+
+# Yandex Cloud
+.yc/

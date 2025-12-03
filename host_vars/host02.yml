@@ -1,0 +1,13 @@
+# Variables specific to host02
+
+# Role definition
+role: secondary_monitoring_server
+server_purpose: "Monitoring and Backup Server"
+
+# Monitoring configuration
+monitoring_enabled: true
+backup_enabled: true
+
+# Backup settings
+backup_interval: "daily"
+backup_retention_days: 7

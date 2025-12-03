@@ -1,0 +1,19 @@
+---
+- name: Check connectivity to all hosts
+  hosts: all
+  tasks:
+    - name: Ping хостов
+      ansible.builtin.ping:
+
+    - name: Created file /tmp/hello.txt
+      ansible.builtin.copy:
+        content: "Hello from Ansible!"
+        dest: /tmp/hello.txt
+        
+    - name: Get hostname
+      command: hostname
+      register: hostname_output
+      
+    - name: Display hostname
+      debug:
+        msg: "Hostname: {{ hostname_output.stdout }}"

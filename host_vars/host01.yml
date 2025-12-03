@@ -1,0 +1,17 @@
+# Variables specific to host01
+
+# Role definition
+role: primary_app_server
+server_purpose: "Go Application Primary Server"
+
+# Application specific variables
+app_port: 8080
+app_env: production
+
+# Resource limits
+max_connections: 1000
+memory_limit: "1GB"
+
+# Monitoring settings
+enable_monitoring: true
+health_check_interval: 30 # in seconds

@@ -1,0 +1,25 @@
+# Common variables for all hosts
+
+# Timezone configuration
+
+timezone: "Europe/Moscow" 
+
+# Admin contact
+
+admin_email: admin@example.com
+
+# Application settings
+app_name: "goapp"
+app_version: "1.0.0"
+app_enviroment: "production"
+
+# Go version
+go_version: "1.21.5"
+
+# Common paths
+base_dir: "/opt"
+log_dir: "/var/log/ansible"
+
+# SHH settings
+ansible_python_interpreter: /usr/bin/python3
+ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
