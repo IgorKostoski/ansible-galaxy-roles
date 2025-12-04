@@ -1,0 +1,37 @@
+---
+# Production Environment Variables
+
+# Environment identifier
+environment: production
+env_name: "Production"
+
+# Application settings
+app_port: 8080
+app_debug: false
+app_log_level: "info"
+
+# Resource settings (larger for production)
+vm_memory: "2GB"
+vm_cores: 2
+vm_disk_size: 20
+
+# Go settings
+go_build_flags: ""  # No race detector in production
+
+# Service settings
+service_restart_sec: 10
+max_connections: 1000
+
+# Security settings (strict for production)
+enable_firewall: true
+allowed_ips: "0.0.0.0/0"  # Should be restricted in real production
+
+# Monitoring
+enable_monitoring: true
+health_check_interval: 30
+
+# Yandex Cloud settings
+yc_zone: "ru-central1-a"
+yc_network_name: "goapp-production-network"
+yc_subnet_name: "goapp-production-subnet"
+vm_name_prefix: "production"

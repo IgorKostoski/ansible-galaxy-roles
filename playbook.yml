@@ -1,27 +1,34 @@
 ---
-- name: Deploy Go Application on Yandex Cloud
-  hosts: primary
+- name: Deploy Go Application - Multi-Environment Support
+  hosts: all
   become: yes
-  vars:
-    go_version: "1.21.5"
-    app_user: "goapp"
-    app_dir: "/opt/goapp"
-    app_port: "8080"
-    timezone: "Europe/Moscow"
-    
+  
   tasks:
+    # Display Environment Info
+    - name: Display deployment environment
+      debug:
+        msg: "Deploying to {{ env_name | default(environment | default('unknown')) }} environment on {{ inventory_hostname }}"
+
+    - name: Display configuration summary
+      debug:
+        msg:
+          - "Environment: {{ environment | default('unknown') }}"
+          - "Port: {{ app_port | default('8080') }}"
+          - "Debug mode: {{ app_debug | default(false) }}"
+          - "Log level: {{ app_log_level | default('info') }}"
+
     # Connectivity Check
-    - name: Ping host
+    - name: Ping hosts
       ansible.builtin.ping:
 
     # System Configuration
-    - name: Updating package cache
+    - name: Update package cache
       apt:
         update_cache: yes
         cache_valid_time: 3600
       when: ansible_os_family == "Debian"
 
-    - name: Installing essential packages
+    - name: Install system packages
       apt:
         name:
           - curl
@@ -34,31 +41,31 @@
         state: present
       when: ansible_os_family == "Debian"
 
-    - name: Setting timezone
+    - name: Configure timezone
       timezone:
-        name: "{{ timezone }}"
+        name: "{{ timezone | default('Europe/Moscow') }}"
 
     # Go Installation
-    - name: Check if Go is already installed
+    - name: Check if Go is installed
       stat:
         path: /usr/local/go/bin/go
       register: go_installed
 
-    - name: Download Go tarball
+    - name: Download Go archive
       get_url:
-        url: "https://go.dev/dl/go{{ go_version }}.linux-amd64.tar.gz"
-        dest: "/tmp/go{{ go_version }}.linux-amd64.tar.gz"
+        url: "https://go.dev/dl/go{{ go_version | default('1.21.5') }}.linux-amd64.tar.gz"
+        dest: "/tmp/go{{ go_version | default('1.21.5') }}.linux-amd64.tar.gz"
       when: not go_installed.stat.exists
 
-    - name: Delete existing Go installation
+    - name: Remove old Go installation
       file:
         path: /usr/local/go
         state: absent
       when: not go_installed.stat.exists
 
-    - name: Extract Go tarball
+    - name: Extract Go archive
       unarchive:
-        src: "/tmp/go{{ go_version }}.linux-amd64.tar.gz"
+        src: "/tmp/go{{ go_version | default('1.21.5') }}.linux-amd64.tar.gz"
         dest: /usr/local
         remote_src: yes
       when: not go_installed.stat.exists
@@ -73,176 +80,172 @@
         mode: '0644'
 
     # User and Directory Setup
-    - name: Creating application user
+    - name: Create application user
       user:
-        name: "{{ app_user }}"
+        name: "{{ app_user | default('goapp') }}"
         uid: 1001
         system: yes
         shell: /bin/bash
-        home: "{{ app_dir }}"
+        home: "{{ app_dir | default('/opt/goapp') }}"
         create_home: yes
-        comment: "Go Application User"
+        comment: "Go Application User - {{ environment | default('unknown') }}"
 
-    - name: Creating application directory
+    - name: Create application directory
       file:
-        path: "{{ app_dir }}"
+        path: "{{ app_dir | default('/opt/goapp') }}"
         state: directory
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
+        owner: "{{ app_user | default('goapp') }}"
+        group: "{{ app_user | default('goapp') }}"
         mode: '0755'
 
-    - name: Creting logs directory
+    - name: Create logs directory
       file:
-        path: "{{ app_dir }}/logs"
+        path: "{{ app_dir | default('/opt/goapp') }}/logs"
         state: directory
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
+        owner: "{{ app_user | default('goapp') }}"
+        group: "{{ app_user | default('goapp') }}"
         mode: '0755'
 
-    
-    - name: Copying Go application files
+    # Application Deployment
+    - name: Copy application source code
       copy:
         src: "{{ item }}"
-        dest: "{{ app_dir }}/"
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
+        dest: "{{ app_dir | default('/opt/goapp') }}/"
+        owner: "{{ app_user | default('goapp') }}"
+        group: "{{ app_user | default('goapp') }}"
         mode: '0644'
       with_items:
         - main.go
         - go.mod
 
-    - name: Creating welcome.txt file
+    - name: Create environment-specific welcome file
       copy:
-        content: "Welcome! Go app succesfuly deployed with Ansible on Yandex Cloud"
-        dest: "{{ app_dir }}/welcome.txt"
-        owner: "{{ app_user }}"
-        group: "{{ app_user }}"
+        content: |
+          Welcome to {{ env_name | default(environment | default('Production')) }} Environment!
+          Deployed via Ansible
+          Application: {{ app_name | default('goapp') }}
+          Version: {{ app_version | default('1.0.0') }}
+          Port: {{ app_port | default('8080') }}
+          Debug: {{ app_debug | default(false) }}
+        dest: "{{ app_dir | default('/opt/goapp') }}/welcome.txt"
+        owner: "{{ app_user | default('goapp') }}"
+        group: "{{ app_user | default('goapp') }}"
 
-    - name: Building Go application
+    - name: Build Go application
       shell: |
         export PATH=$PATH:/usr/local/go/bin
-        cd {{ app_dir }}
-        /usr/local/go/bin/go build -o goapp main.go
-      become_user: "{{ app_user }}"
+        cd {{ app_dir | default('/opt/goapp') }}
+        /usr/local/go/bin/go build {{ go_build_flags | default('') }} -o goapp main.go
+      become_user: "{{ app_user | default('goapp') }}"
       args:
-        creates: "{{ app_dir }}/goapp"
+        creates: "{{ app_dir | default('/opt/goapp') }}/goapp"
 
-    - name: Checking Go application binary
+    - name: Verify binary exists
       stat:
-        path: "{{ app_dir }}/goapp"
+        path: "{{ app_dir | default('/opt/goapp') }}/goapp"
       register: goapp_binary
 
-    - name: Displaying Go application binary status
+    - name: Display build result
       debug:
-        msg: "Binary app : {{ goapp_binary.stat.exists }}"
+        msg: "Application binary created: {{ goapp_binary.stat.exists }}"
 
     # Systemd Service Configuration
-    - name: Creating systemd service file for Go application
+    - name: Create systemd service file
       copy:
         dest: /etc/systemd/system/goapp.service
         content: |
           [Unit]
-          Description=Go Application deployed via Ansible
+          Description=Go Application - {{ env_name | default(environment | default('Production')) }} Environment
           After=network.target
 
           [Service]
           Type=simple
-          User={{ app_user }}
-          WorkingDirectory={{ app_dir }}
-          Environment="PORT={{ app_port }}"
-          ExecStart={{ app_dir }}/goapp
+          User={{ app_user | default('goapp') }}
+          WorkingDirectory={{ app_dir | default('/opt/goapp') }}
+          Environment="PORT={{ app_port | default('8080') }}"
+          Environment="ENV={{ environment | default('production') }}"
+          Environment="DEBUG={{ app_debug | default('false') }}"
+          ExecStart={{ app_dir | default('/opt/goapp') }}/goapp
           Restart=on-failure
-          RestartSec=10
-          StandardOutput=append:{{ app_dir }}/logs/goapp.log
-          StandardError=append:{{ app_dir }}/logs/goapp.error.log
+          RestartSec={{ service_restart_sec | default('10') }}
+          StandardOutput=append:{{ app_dir | default('/opt/goapp') }}/logs/goapp.log
+          StandardError=append:{{ app_dir | default('/opt/goapp') }}/logs/goapp.error.log
 
           [Install]
           WantedBy=multi-user.target
         mode: '0644'
 
-    - name: Reloading systemd daemon
+    - name: Reload systemd daemon
       systemd:
         daemon_reload: yes
 
-    - name: Enabling and starting Go application service
+    - name: Enable and start Go application
       systemd:
         name: goapp
         enabled: yes
         state: started
 
     # Firewall Configuration
-    - name: Installing UFW
+    - name: Install UFW
       apt:
         name: ufw
         state: present
       when: ansible_os_family == "Debian"
 
-    - name: Allowing SSH through UFW
+    - name: Allow SSH through firewall
       ufw:
         rule: allow
         port: '22'
         proto: tcp
 
-    - name: Allowing application port through UFW
+    - name: Allow application port through firewall
       ufw:
         rule: allow
-        port: "{{ app_port }}"
+        port: "{{ app_port | default('8080') }}"
         proto: tcp
 
-    - name: Enabling UFW
+    - name: Enable UFW
       ufw:
         state: enabled
       ignore_errors: yes
+      when: enable_firewall | default(true)
 
     # Verification
-    - name: Awaiting application to start
+    - name: Wait for application to be ready
       wait_for:
-        port: "{{ app_port }}"
+        port: "{{ app_port | default('8080') }}"
         delay: 5
         timeout: 30
 
-    - name: Checking application health endpoint
+    - name: Check application health
       uri:
-        url: "http://localhost:{{ app_port }}/health"
+        url: "http://localhost:{{ app_port | default('8080') }}/health"
         return_content: yes
       register: health_check
       retries: 3
       delay: 5
 
-    - name: Displaying health check result
+    - name: Display health check result
       debug:
-        msg: "App working corectly: {{ health_check.content }}"
+        msg: "{{ env_name | default(environment | default('Production')) }} - Application healthy: {{ health_check.content }}"
 
-    - name: Creating informational file
-      ansible.builtin.copy:
-        content: "Hello Ansible! GO App deployment succesfuly passed on {{ ansible_hostname }}"
-        dest: /tmp/hello.txt
-        mode: '0644'
-
-# Optional: Setup monitoring on secondary host
-- name: Setup Monitoring on Secondary Host
-  hosts: secondary
-  become: yes
-  tasks:
-    - name: Ping secondary host
-      ansible.builtin.ping:
-
-    - name: Updating package cache
-      apt:
-        update_cache: yes
-        cache_valid_time: 3600
-      when: ansible_os_family == "Debian"
-
-    - name: Creating monitoring user
-      apt:
-        name: htop
-        state: present
-      when: ansible_os_family == "Debian"
-
-    - name: Creating monitoring info file
+    - name: Create environment marker file
       copy:
         content: |
-          This is the Secondary monitoring host.
-          Primary app works on host01:8080
-        dest: /tmp/monitoring_info.txt
+          Environment: {{ environment | default('unknown') }}
+          Deployed: {{ ansible_date_time.iso8601 }}
+          Host: {{ inventory_hostname }}
+          Application: Successfully deployed and running
+        dest: /tmp/deployment_info.txt
         mode: '0644'
+
+    - name: Display deployment summary
+      debug:
+        msg:
+          - "=========================================="
+          - "Deployment Complete!"
+          - "Environment: {{ env_name | default(environment | default('Production')) }}"
+          - "Host: {{ inventory_hostname }}"
+          - "Application Port: {{ app_port | default('8080') }}"
+          - "Service: goapp.service"
+          - "=========================================="

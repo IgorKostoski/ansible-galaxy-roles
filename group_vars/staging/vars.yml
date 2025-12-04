@@ -1,0 +1,37 @@
+---
+# Staging Environment Variables
+
+# Environment identifier
+environment: staging
+env_name: "Staging"
+
+# Application settings
+app_port: 8081
+app_debug: true
+app_log_level: "debug"
+
+# Resource settings (minimum allowed by Yandex Cloud)
+vm_memory: "2GB"
+vm_cores: 2
+vm_disk_size: 10
+
+# Go settings
+go_build_flags: "-race"  # Enable race detector in staging
+
+# Service settings
+service_restart_sec: 5
+max_connections: 100
+
+# Security settings (less strict for staging)
+enable_firewall: true
+allowed_ips: "0.0.0.0/0"  # Open to all for testing
+
+# Monitoring
+enable_monitoring: true
+health_check_interval: 60
+
+# Yandex Cloud settings
+yc_zone: "ru-central1-a"
+yc_network_name: "goapp-staging-network"
+yc_subnet_name: "goapp-staging-subnet"
+vm_name_prefix: "staging"

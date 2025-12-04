@@ -16,7 +16,7 @@ SUBNET_NAME="goapp-subnet"
 VM1_NAME="goapp-host01"
 VM2_NAME="goapp-host02"
 
-echo "WARNING: This script will delete the following resources in Yandex Cloud:"
+echo "WARNING: This will delete all created resources!"
 echo "Resources to be deleted:"
 echo "  - VM: $VM1_NAME"
 echo "  - VM: $VM2_NAME"
@@ -24,16 +24,16 @@ echo "  - Subnet: $SUBNET_NAME"
 echo "  - Network: $NETWORK_NAME"
 echo
 
-read -p "To continue (yes/no): " CONFIRM
+read -p "Continue? (yes/no): " CONFIRM
 
 if [ "$CONFIRM" != "yes" ]; then
-    echo "Abort""
+    echo "Cancelled."
     exit 0
 fi
 
 echo
 echo "=========================================="
-echo "Step 1: Deleting VMs"
+echo "Step 1: Deleting Virtual Machines"
 echo "=========================================="
 
 delete_vm() {
@@ -44,15 +44,15 @@ delete_vm() {
         yc compute instance delete "$VM_NAME" --async
         echo "✓ VM $VM_NAME deleted"
     else
-        echo "VM $VM_NAME не найдена (skip)"
+        echo "VM $VM_NAME not found (skipping)"
     fi
 }
 
 delete_vm "$VM1_NAME"
 delete_vm "$VM2_NAME"
 
-echo "Awaiting VM deletion completion..."
-sleep 10
+echo "Waiting for VM deletion to complete..."
+sleep 15
 
 echo
 echo "=========================================="
@@ -64,7 +64,7 @@ if yc vpc subnet get "$SUBNET_NAME" &> /dev/null; then
     yc vpc subnet delete "$SUBNET_NAME"
     echo "✓ Subnet deleted"
 else
-    echo "Subnet $SUBNET_NAME not found (skip)"
+    echo "Subnet $SUBNET_NAME not found (skipping)"
 fi
 
 echo
@@ -77,12 +77,12 @@ if yc vpc network get "$NETWORK_NAME" &> /dev/null; then
     yc vpc network delete "$NETWORK_NAME"
     echo "✓ Network deleted"
 else
-    echo "Network $NETWORK_NAME not found (skip)"
+    echo "Network $NETWORK_NAME not found (skipping)"
 fi
 
 echo
 echo "=========================================="
-echo "Step 4: Cleaning up Inventory Files"
+echo "Step 4: Cleaning Local Files"
 echo "=========================================="
 
 if [ -d "inventory" ]; then
@@ -93,8 +93,8 @@ fi
 
 echo
 echo "=========================================="
-echo "Cleanup Completed"
+echo "Cleanup Complete!"
 echo "=========================================="
 echo
-echo "All specified resources have been deleted."
+echo "All Yandex Cloud resources have been deleted."
 echo

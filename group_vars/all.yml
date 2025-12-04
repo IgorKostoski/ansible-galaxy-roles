@@ -1,17 +1,17 @@
-# Common variables for all hosts
+---
+# Common variables for ALL environments
 
 # Timezone configuration
-
-timezone: "Europe/Moscow" 
+timezone: "Europe/Moscow"
 
 # Admin contact
-
 admin_email: admin@example.com
 
-# Application settings
+# Application settings (defaults, can be overridden)
 app_name: "goapp"
 app_version: "1.0.0"
-app_enviroment: "production"
+app_user: "goapp"
+app_dir: "/opt/goapp"
 
 # Go version
 go_version: "1.21.5"
@@ -20,6 +20,7 @@ go_version: "1.21.5"
 base_dir: "/opt"
 log_dir: "/var/log/ansible"
 
-# SHH settings
+# SSH settings
 ansible_python_interpreter: /usr/bin/python3
 ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
+ansible_user: igor

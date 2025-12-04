@@ -49,3 +49,13 @@ logs/
 
 # Yandex Cloud
 .yc/
+
+
+
+# Environment-specific inventory files
+inventory/staging/hosts.ini
+inventory/production/hosts.ini
+
+# Deployment logs
+staging_deployment.log
+production_deployment.log
