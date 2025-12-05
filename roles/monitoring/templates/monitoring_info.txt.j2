@@ -1,0 +1,5 @@
+Monitoring Information
+Environment: {{ app_environment | upper }}
+Host: {{ inventory_hostname }}
+Monitoring enabled: {{ monitoring_enabled | default('true') }}
+Deployed: {{ ansible_date_time.iso8601 }}

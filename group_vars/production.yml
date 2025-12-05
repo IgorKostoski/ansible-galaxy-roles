@@ -1,0 +1,33 @@
+---
+# Production environment variables
+
+app_environment: production
+env_name: "Production"
+
+# Application settings
+app_port: 8080
+app_debug: false
+app_log_level: "info"
+
+# Go build flags
+go_build_flags: ""
+
+# Service settings
+service_restart_sec: 10
+max_connections: 1000
+
+# Firewall
+enable_firewall: true
+
+# Monitoring
+monitoring_enabled: true
+health_check_interval: 30
+
+# Yandex Cloud
+yc_zone: "ru-central1-a"
+yc_network_name: "goapp-production-network"
+yc_subnet_name: "goapp-production-subnet"
+vm_name_prefix: "production"
+vm_memory: "2GB"
+vm_cores: 2
+vm_disk_size: 20

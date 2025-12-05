@@ -1,0 +1,8 @@
+---
+# GoApp role default variables
+app_user: goapp
+app_dir: /opt/goapp
+app_port: 8080
+app_name: goapp
+app_version: "1.0.0"
+app_environment: production

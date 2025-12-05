@@ -1,303 +1,335 @@
-# Ansible Homework #2 - Multi-Environment Deployment
+# Ansible Homework #3 - Ansible Galaxy & Roles
 
-Automated Go application deployment to Yandex Cloud with **staging** and **production** environments.
+Organized multi-environment Go application deployment using Ansible roles and Galaxy.
 
-## 🎯 Homework #2 Requirements
+## 🎯 Homework #3 Requirements
 
-✅ **Deploy components to different environments (staging/production)**
-✅ **All configurations in repository**
-✅ **Environment-specific settings**
+✅ **Apply Ansible Galaxy in your project**
+✅ **Organize repository for multiple environments**
+✅ **Use roles for better code organization**
 
 ---
 
 ## 🏗️ Project Structure
 ```
-homework_1/
-├── main.go                          # Go application
-├── go.mod                           # Go module
-├── playbook.yml                     # Multi-environment playbook
-├── ansible.cfg                      # Ansible configuration
-├── README.md                        # This file
+homework_3/
+├── README.md
+├── ansible.cfg                   # Ansible configuration with roles path
+├── requirements.yml              # Ansible Galaxy dependencies
 │
-├── inventory/
+├── roles/                        # Custom roles
+│   ├── common/                   # System setup role
+│   ├── golang/                   # Go installation role
+│   ├── goapp/                    # Application deployment role
+│   └── monitoring/               # Monitoring setup role
+│
+├── playbooks/                    # Playbooks
+│   ├── site.yml                  # Main playbook using roles
+│   ├── deploy-staging.yml        # Staging deployment
+│   └── deploy-production.yml     # Production deployment
+│
+├── inventories/                  # Environment inventories
 │   ├── staging/
-│   │   └── hosts.ini               # Auto-generated staging inventory
+│   │   ├── hosts.ini
+│   │   └── group_vars/
 │   └── production/
-│       └── hosts.ini               # Auto-generated production inventory
+│       ├── hosts.ini
+│       └── group_vars/
 │
-├── group_vars/
-│   ├── all.yml                     # Common variables
-│   ├── staging/
-│   │   └── vars.yml                # Staging-specific variables
-│   └── production/
-│       └── vars.yml                # Production-specific variables
+├── group_vars/                   # Global variables
+│   ├── all.yml                   # Common variables
+│   ├── staging.yml               # Staging variables
+│   └── production.yml            # Production variables
 │
-└── scripts/
-    ├── provision_staging.sh        # Create staging infrastructure
-    ├── provision_production.sh     # Create production infrastructure
-    ├── deploy_staging.sh           # Deploy to staging
-    ├── deploy_production.sh        # Deploy to production (with confirmation)
-    └── cleanup_all.sh              # Delete all environments
+└── scripts/                      # Automation scripts
+    ├── provision_staging.sh
+    ├── provision_production.sh
+    ├── deploy_staging.sh
+    ├── deploy_production.sh
+    └── cleanup_all.sh
 ```
 
 ---
 
-## 🌍 Environment Comparison
+## 🎭 Custom Roles
 
-| Feature | Staging | Production |
-|---------|---------|------------|
-| **Resources** | 1 CPU, 1GB RAM | 2 CPUs, 2GB RAM |
-| **Port** | 8081 | 8080 |
-| **Debug Mode** | Enabled | Disabled |
-| **Log Level** | debug | info |
-| **Disk Size** | 10GB | 20GB |
-| **Go Build Flags** | `-race` | none |
-| **Network** | goapp-staging-network | goapp-production-network |
-| **Subnet** | 10.128.0.0/24 | 10.129.0.0/24 |
-| **Restart Delay** | 5s | 10s |
-| **Max Connections** | 100 | 1000 |
+### 1. Common Role
+**Purpose:** Basic system setup and package installation
+
+**Tasks:**
+- Update apt cache
+- Install common packages (curl, wget, git, build-essential, etc.)
+- Configure timezone
+- Create base directories
+
+**Variables:**
+- `timezone`: System timezone (default: Europe/Moscow)
+- `base_dir`: Base directory for applications
+
+---
+
+### 2. Golang Role
+**Purpose:** Install and configure Go programming language
+
+**Tasks:**
+- Check if Go is already installed
+- Download Go archive
+- Extract and install Go
+- Configure Go environment variables
+- Cleanup installation files
+
+**Variables:**
+- `go_version`: Go version to install (default: 1.21.5)
+
+**Features:**
+- Version checking (only installs if needed)
+- Idempotent (safe to run multiple times)
+
+---
+
+### 3. GoApp Role
+**Purpose:** Deploy Go application
+
+**Tasks:**
+- Create application user
+- Create application directories
+- Copy source code
+- Build application
+- Create systemd service
+- Start and enable service
+- Health check verification
+
+**Variables:**
+- `app_user`: Application user name
+- `app_dir`: Application directory
+- `app_port`: Application port
+- `app_debug`: Debug mode toggle
+- `environment`: Environment name
+
+**Templates:**
+- `goapp.service.j2`: Systemd service template
+- `welcome.txt.j2`: Welcome file template
+
+**Handlers:**
+- `rebuild application`: Rebuild when source changes
+- `reload systemd`: Reload systemd configuration
+- `restart goapp`: Restart application service
+
+---
+
+### 4. Monitoring Role
+**Purpose:** Install monitoring tools
+
+**Tasks:**
+- Install htop, iotop, sysstat
+- Create monitoring info file
+
+**Variables:**
+- `monitoring_enabled`: Enable/disable monitoring
+
+---
+
+## 🌍 Environment Configuration
+
+### Staging
+- **Port:** 8081
+- **Debug:** Enabled
+- **Log Level:** debug
+- **Build Flags:** -race (race detector)
+- **Restart Delay:** 5s
+
+### Production
+- **Port:** 8080
+- **Debug:** Disabled
+- **Log Level:** info
+- **Build Flags:** None
+- **Restart Delay:** 10s
 
 ---
 
 ## 🚀 Quick Start
 
-### Staging Environment
+### 1. Install Galaxy Requirements
+```bash
+# Install collections
+ansible-galaxy collection install -r requirements.yml
 
-#### 1. Create Staging Infrastructure
+# Verify roles
+ansible-galaxy list
+```
+
+### 2. Provision Staging
 ```bash
 ./scripts/provision_staging.sh
 ```
 
-#### 2. Deploy to Staging
+### 3. Deploy to Staging
 ```bash
 ./scripts/deploy_staging.sh
 ```
 
-#### 3. Test Staging
+### 4. Test Staging
 ```bash
 # Get IP from inventory
-cat inventory/staging/hosts.ini
+cat inventories/staging/hosts.ini
 
 # Test application
 curl http://STAGING_IP:8081/health
-curl http://STAGING_IP:8081/
 curl http://STAGING_IP:8081/info
 ```
 
----
-
-### Production Environment
-
-#### 1. Create Production Infrastructure
-```bash
-./scripts/provision_production.sh
-```
-
-#### 2. Deploy to Production (requires confirmation)
-```bash
-./scripts/deploy_production.sh
-```
-**Note:** You'll be prompted to type `YES` to confirm production deployment.
-
-#### 3. Test Production
-```bash
-# Get IP from inventory
-cat inventory/production/hosts.ini
-
-# Test application
-curl http://PRODUCTION_IP:8080/health
-curl http://PRODUCTION_IP:8080/
-curl http://PRODUCTION_IP:8080/info
-```
-
----
-
-## 📋 Deployment Workflows
-
-### Test Changes in Staging First
-```bash
-# 1. Deploy to staging
-./scripts/deploy_staging.sh
-
-# 2. Test in staging
-curl http://STAGING_IP:8081/health
-
-# 3. If good, deploy to production
-./scripts/deploy_production.sh
-```
-
-### Deploy with Verbose Logging
-```bash
-# Staging with logs
-./scripts/deploy_staging.sh -v > staging_deployment.log 2>&1
-
-# Production with logs
-./scripts/deploy_production.sh -v > production_deployment.log 2>&1
-```
-
-### Deploy Specific Tags
-```bash
-# Use playbook tags if defined
-ansible-playbook -i inventory/staging/hosts.ini playbook.yml --tags "configuration"
-```
-
----
-
-## 🔧 Manual Deployment Commands
-
-### Staging
-```bash
-# Provision
-./scripts/provision_staging.sh
-
-# Test connectivity
-ansible -i inventory/staging/hosts.ini staging -m ping
-
-# Deploy
-ansible-playbook -i inventory/staging/hosts.ini playbook.yml
-```
-
-### Production
+### 5. Deploy to Production
 ```bash
 # Provision
 ./scripts/provision_production.sh
 
-# Test connectivity
-ansible -i inventory/production/hosts.ini production -m ping
-
-# Deploy
-ansible-playbook -i inventory/production/hosts.ini playbook.yml
+# Deploy (requires YES confirmation)
+./scripts/deploy_production.sh
 ```
 
 ---
 
-## 🗑️ Cleanup
+## 📦 Ansible Galaxy Integration
 
-### Clean Single Environment
-```bash
-# Staging only
-yc compute instance delete staging-host01 staging-host02
-yc vpc subnet delete goapp-staging-subnet
-yc vpc network delete goapp-staging-network
+### requirements.yml
 
-# Production only
-yc compute instance delete production-host01 production-host02
-yc vpc subnet delete goapp-production-subnet
-yc vpc network delete goapp-production-network
+Defines project dependencies:
+```yaml
+collections:
+  - community.general
+
+roles:
+  - geerlingguy.firewall
 ```
 
-### Clean All Environments
+### Install Dependencies
 ```bash
-./scripts/cleanup_all.sh
+# Install all dependencies
+ansible-galaxy install -r requirements.yml
+
+# Install specific role
+ansible-galaxy install geerlingguy.firewall
+
+# Force reinstall
+ansible-galaxy install -r requirements.yml --force
 ```
-**Note:** You'll be prompted to type `DELETE` to confirm.
 
 ---
 
-## 📊 Environment Variables
+## 🎯 Role Usage in Playbooks
 
-### Staging (`group_vars/staging/vars.yml`)
-- `environment: staging`
-- `app_port: 8081`
-- `app_debug: true`
-- `app_log_level: debug`
-- `vm_memory: 1GB`
-- `vm_cores: 1`
+### Main Playbook (playbooks/site.yml)
+```yaml
+roles:
+  - role: common
+    tags: ['common', 'system']
+  
+  - role: golang
+    tags: ['golang', 'dependencies']
+  
+  - role: goapp
+    tags: ['goapp', 'application']
+  
+  - role: monitoring
+    tags: ['monitoring']
+```
 
-### Production (`group_vars/production/vars.yml`)
-- `environment: production`
-- `app_port: 8080`
-- `app_debug: false`
-- `app_log_level: info`
-- `vm_memory: 2GB`
-- `vm_cores: 2`
+### Run Specific Roles
+```bash
+# Only run golang role
+ansible-playbook -i inventories/staging/hosts.ini playbooks/site.yml --tags golang
+
+# Skip monitoring
+ansible-playbook -i inventories/staging/hosts.ini playbooks/site.yml --skip-tags monitoring
+```
 
 ---
 
 ## 🧪 Testing
 
+### Test Role Syntax
+```bash
+# Check syntax
+ansible-playbook playbooks/site.yml --syntax-check
+
+# Dry run
+ansible-playbook -i inventories/staging/hosts.ini playbooks/site.yml --check
+
+# With diff
+ansible-playbook -i inventories/staging/hosts.ini playbooks/site.yml --check --diff
+```
+
 ### Test Connectivity
 ```bash
 # Staging
-ansible -i inventory/staging/hosts.ini staging -m ping
+ansible -i inventories/staging/hosts.ini all -m ping
 
 # Production
-ansible -i inventory/production/hosts.ini production -m ping
-```
-
-### Check Service Status
-```bash
-# Staging
-ansible -i inventory/staging/hosts.ini staging -m shell -a "systemctl status goapp" -b
-
-# Production
-ansible -i inventory/production/hosts.ini production -m shell -a "systemctl status goapp" -b
-```
-
-### View Application Logs
-```bash
-# Staging
-ansible -i inventory/staging/hosts.ini staging -m shell -a "tail -50 /opt/goapp/logs/goapp.log" -b
-
-# Production
-ansible -i inventory/production/hosts.ini production -m shell -a "tail -50 /opt/goapp/logs/goapp.log" -b
+ansible -i inventories/production/hosts.ini all -m ping
 ```
 
 ---
 
-## 🎓 Homework #2 Deliverables
+## 📊 Role Organization Benefits
 
-This project demonstrates:
+### ✅ Advantages Over Monolithic Playbooks
 
-1. ✅ **Multi-environment deployment** (staging + production)
-2. ✅ **Environment-specific configurations** (different ports, resources, settings)
-3. ✅ **All configurations in repository** (group_vars, inventory structure)
-4. ✅ **Automated provisioning** (separate scripts per environment)
-5. ✅ **Safety mechanisms** (production requires confirmation)
-6. ✅ **Idempotent playbooks** (can run multiple times safely)
-7. ✅ **Proper variable organization** (group_vars hierarchy)
+1. **Reusability:** Roles can be used across projects
+2. **Modularity:** Each role has single responsibility
+3. **Testing:** Roles can be tested independently
+4. **Sharing:** Roles can be published to Galaxy
+5. **Maintainability:** Easier to update and debug
+6. **Collaboration:** Team members can work on different roles
 
----
+### 🎯 Best Practices Implemented
 
-## 📁 Key Files
-
-- `playbook.yml` - Environment-aware deployment playbook
-- `group_vars/staging/vars.yml` - Staging configuration
-- `group_vars/production/vars.yml` - Production configuration
-- `scripts/provision_staging.sh` - Create staging VMs
-- `scripts/provision_production.sh` - Create production VMs
-- `scripts/deploy_staging.sh` - Deploy to staging
-- `scripts/deploy_production.sh` - Deploy to production (with safety)
+- ✅ Clear role structure with tasks/handlers/templates/defaults
+- ✅ Sensible defaults in `defaults/main.yml`
+- ✅ Templates with `.j2` extension
+- ✅ Handlers for service restarts
+- ✅ Tags for selective execution
+- ✅ Idempotent tasks
+- ✅ Variable precedence (defaults < group_vars < host_vars)
 
 ---
 
-## 🔒 Security Notes
-
-- Staging is more open for testing
-- Production has stricter settings
-- Production deployments require explicit confirmation
-- SSH keys are in `.gitignore`
-- Inventory files with IPs are not committed
-
----
-
-## 💰 Cost Optimization
-
-**Staging:** 1 CPU, 1GB RAM = Lower cost for testing
-**Production:** 2 CPUs, 2GB RAM = Higher cost for performance
-
-Always cleanup when not in use:
+## 🗑️ Cleanup
 ```bash
+# Remove all environments
 ./scripts/cleanup_all.sh
 ```
 
 ---
 
+## 📁 Key Files
+
+- `requirements.yml` - Galaxy dependencies
+- `ansible.cfg` - Roles path configuration
+- `playbooks/site.yml` - Main playbook using roles
+- `roles/*/tasks/main.yml` - Role task definitions
+- `roles/*/defaults/main.yml` - Role default variables
+- `roles/*/handlers/main.yml` - Role handlers
+- `roles/*/templates/*.j2` - Jinja2 templates
+
+---
+
+## 🎓 Homework #3 Deliverables
+
+This project demonstrates:
+
+1. ✅ **Ansible Galaxy usage** (requirements.yml)
+2. ✅ **Custom role creation** (4 roles with proper structure)
+3. ✅ **Role organization** (tasks, handlers, templates, defaults)
+4. ✅ **Multi-environment support** (staging + production)
+5. ✅ **Professional structure** (inventories, playbooks, roles separation)
+6. ✅ **Idempotency** (safe to run multiple times)
+7. ✅ **Templates and handlers** (dynamic configuration)
+
+---
+
 ## 🏆 Author
 
-Created for OTUS DevOps Course - Ansible Homework #2
-
-**Previous Homework:** [Homework #1](https://github.com/IgorKostoski/ansible-yc-go-app)
+Created for OTUS DevOps Course - Ansible Homework #3
 
 ---
 

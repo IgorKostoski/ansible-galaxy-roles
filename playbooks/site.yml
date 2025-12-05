@@ -1,0 +1,65 @@
+---
+- name: Deploy Go Application with Custom Ansible Roles
+  hosts: all
+  become: yes
+  
+  pre_tasks:
+    - name: Display environment information
+      debug:
+        msg:
+          - "=========================================="
+          - "Deploying to {{ app_environment | upper }}"
+          - "Host: {{ inventory_hostname }}"
+          - "Port: {{ app_port }}"
+          - "=========================================="
+  
+  roles:
+    - role: common
+      tags: ['common', 'system']
+    
+    - role: golang
+      tags: ['golang', 'dependencies']
+    
+    - role: goapp
+      tags: ['goapp', 'application']
+    
+    - role: monitoring
+      tags: ['monitoring']
+      when: monitoring_enabled | default(true)
+  
+  post_tasks:
+    - name: Configure UFW firewall
+      block:
+        - name: Install UFW
+          apt:
+            name: ufw
+            state: present
+          when: ansible_os_family == "Debian"
+
+        - name: Allow SSH
+          ufw:
+            rule: allow
+            port: '22'
+            proto: tcp
+
+        - name: Allow application port
+          ufw:
+            rule: allow
+            port: "{{ app_port }}"
+            proto: tcp
+
+        - name: Enable UFW
+          ufw:
+            state: enabled
+          ignore_errors: yes
+      when: enable_firewall | default(true)
+      tags: ['firewall']
+    
+    - name: Display deployment summary
+      debug:
+        msg:
+          - "=========================================="
+          - "✅ DEPLOYMENT COMPLETE!"
+          - "Environment: {{ app_environment | upper }}"
+          - "Application Port: {{ app_port }}"
+          - "=========================================="

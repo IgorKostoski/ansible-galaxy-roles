@@ -1,0 +1,3 @@
+---
+# Monitoring role default variables
+monitoring_enabled: true

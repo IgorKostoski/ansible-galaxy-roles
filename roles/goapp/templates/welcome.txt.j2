@@ -1,0 +1,7 @@
+Welcome to {{ app_environment | upper }} Environment!
+Deployed via Ansible with Roles
+Application: {{ app_name }}
+Version: {{ app_version }}
+Port: {{ app_port }}
+Debug: {{ app_debug | default('false') }}
+Deployed: {{ ansible_date_time.iso8601 }}

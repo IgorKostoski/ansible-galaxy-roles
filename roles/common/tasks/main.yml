@@ -1,0 +1,32 @@
+---
+# Common role - System setup tasks
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+
+- name: Install common system packages
+  apt:
+    name:
+      - curl
+      - wget
+      - git
+      - build-essential
+      - htop
+      - vim
+      - net-tools
+      - software-properties-common
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Configure timezone
+  timezone:
+    name: "{{ timezone | default('Europe/Moscow') }}"
+
+- name: Create application base directory
+  file:
+    path: "{{ base_dir | default('/opt') }}"
+    state: directory
+    mode: '0755'

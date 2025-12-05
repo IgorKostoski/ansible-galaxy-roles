@@ -1,0 +1,18 @@
+---
+# GoApp role handlers
+
+- name: rebuild application
+  shell: |
+    export PATH=$PATH:/usr/local/go/bin
+    cd {{ app_dir }}
+    /usr/local/go/bin/go build {{ go_build_flags | default('') }} -o goapp main.go
+  become_user: "{{ app_user }}"
+
+- name: reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: restart goapp
+  systemd:
+    name: goapp
+    state: restarted

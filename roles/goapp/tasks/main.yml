@@ -1,0 +1,85 @@
+---
+# GoApp role - Application deployment
+
+- name: Create application user
+  user:
+    name: "{{ app_user }}"
+    uid: 1001
+    system: yes
+    shell: /bin/bash
+    home: "{{ app_dir }}"
+    create_home: yes
+    comment: "Go Application User - {{ app_environment }}"
+
+- name: Create application directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+  loop:
+    - "{{ app_dir }}"
+    - "{{ app_dir }}/logs"
+
+- name: Copy application source code
+  copy:
+    src: "{{ item }}"
+    dest: "{{ app_dir }}/"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0644'
+  loop:
+    - main.go
+    - go.mod
+  notify: rebuild application
+
+- name: Create environment welcome file
+  template:
+    src: welcome.txt.j2
+    dest: "{{ app_dir }}/welcome.txt"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0644'
+
+- name: Build Go application
+  shell: |
+    export PATH=$PATH:/usr/local/go/bin
+    cd {{ app_dir }}
+    /usr/local/go/bin/go build {{ go_build_flags | default('') }} -o goapp main.go
+  become_user: "{{ app_user }}"
+  args:
+    creates: "{{ app_dir }}/goapp"
+
+- name: Create systemd service
+  template:
+    src: goapp.service.j2
+    dest: /etc/systemd/system/goapp.service
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart goapp
+
+- name: Enable and start goapp service
+  systemd:
+    name: goapp
+    enabled: yes
+    state: started
+
+- name: Wait for application to be ready
+  wait_for:
+    port: "{{ app_port }}"
+    delay: 5
+    timeout: 30
+
+- name: Check application health
+  uri:
+    url: "http://localhost:{{ app_port }}/health"
+    return_content: yes
+  register: health_check
+  retries: 3
+  delay: 5
+
+- name: Display deployment result
+  debug:
+    msg: "{{ app_environment | upper }} - Application healthy: {{ health_check.content }}"

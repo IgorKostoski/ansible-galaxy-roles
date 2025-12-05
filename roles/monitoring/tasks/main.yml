@@ -1,0 +1,21 @@
+---
+# Monitoring role - Basic monitoring setup
+
+- name: Install monitoring tools
+  apt:
+    name:
+      - htop
+      - iotop
+      - sysstat
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create monitoring info file
+  template:
+    src: monitoring_info.txt.j2
+    dest: /tmp/monitoring_info.txt
+    mode: '0644'
+
+- name: Display monitoring status
+  debug:
+    msg: "Monitoring enabled for {{ environment | upper }} environment"

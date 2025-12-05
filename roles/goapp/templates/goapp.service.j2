@@ -1,0 +1,19 @@
+[Unit]
+Description=Go Application - {{ app_environment | upper }} Environment
+After=network.target
+
+[Service]
+Type=simple
+User={{ app_user }}
+WorkingDirectory={{ app_dir }}
+Environment="PORT={{ app_port }}"
+Environment="ENV={{ app_environment }}"
+Environment="DEBUG={{ app_debug | default('false') }}"
+ExecStart={{ app_dir }}/goapp
+Restart=on-failure
+RestartSec={{ service_restart_sec | default('10') }}
+StandardOutput=append:{{ app_dir }}/logs/goapp.log
+StandardError=append:{{ app_dir }}/logs/goapp.error.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,26 +1,32 @@
 ---
-# Common variables for ALL environments
+# Common variables for all environments
 
-# Timezone configuration
+# Timezone
 timezone: "Europe/Moscow"
 
-# Admin contact
+# Admin
 admin_email: admin@example.com
 
-# Application settings (defaults, can be overridden)
+# Paths
+base_dir: "/opt"
+
+# Ansible settings
+ansible_python_interpreter: /usr/bin/python3
+ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
+ansible_user: igor
+
+# Go settings
+go_version: "1.21.5"
+
+# Application defaults
 app_name: "goapp"
 app_version: "1.0.0"
 app_user: "goapp"
 app_dir: "/opt/goapp"
 
-# Go version
-go_version: "1.21.5"
+# Firewall settings (for geerlingguy.firewall role)
+firewall_allowed_tcp_ports:
+  - "22"    # SSH
+  - "{{ app_port }}"  # Application port
 
-# Common paths
-base_dir: "/opt"
-log_dir: "/var/log/ansible"
-
-# SSH settings
-ansible_python_interpreter: /usr/bin/python3
-ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
-ansible_user: igor
+firewall_enable_ipv6: false

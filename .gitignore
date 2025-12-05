@@ -1,61 +1,45 @@
-# Compiled Go binaries
-goapp
-*.exe
-*.dll
-*.so
-*.dylib
-
-# Test binary
-*.test
-*.out
-
-# Go workspace
-go.work
-
 # Ansible
 *.retry
-.ansible/
-ansible_facts/
 ansible.log
+*.swp
+*~
 
-# Inventory files (created automatically by scripts)
-inventory/hosts.ini
-inventory/hosts.yml
+# Inventory files with IPs
+inventories/staging/hosts.ini
+inventories/production/hosts.ini
+inventory/*/hosts.ini
 
-# SSH keys (NEVER commit these!)
-*.pem
-*.key
-id_rsa*
-id_ed25519*
+# Deployment logs
+*.log
+staging_deployment.log
+production_deployment.log
+
+# Temporary files
+*.tmp
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
 
 # IDE
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
+*.iml
 
-# OS
-.DS_Store
-Thumbs.db
+# Collections and roles downloaded from Galaxy
+collections/
+.ansible/
 
-# Logs
-*.log
-logs/
-
-# Temporary
-/tmp/
-*.tmp
-
-# Yandex Cloud
-.yc/
+# Backup files
+*.bak
+*.backup
 
 
-
-# Environment-specific inventory files
-inventory/staging/hosts.ini
-inventory/production/hosts.ini
-
-# Deployment logs
-staging_deployment.log
-production_deployment.log
+*.pem
+*.key
+id_rsa*
+id_ed25519*

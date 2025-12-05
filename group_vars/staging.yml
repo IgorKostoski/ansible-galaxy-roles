@@ -1,0 +1,33 @@
+---
+# Staging environment variables
+
+app_environment: staging
+env_name: "Staging"
+
+# Application settings
+app_port: 8081
+app_debug: true
+app_log_level: "debug"
+
+# Go build flags
+go_build_flags: "-race"
+
+# Service settings
+service_restart_sec: 5
+max_connections: 100
+
+# Firewall
+enable_firewall: true
+
+# Monitoring
+monitoring_enabled: true
+health_check_interval: 60
+
+# Yandex Cloud
+yc_zone: "ru-central1-a"
+yc_network_name: "goapp-staging-network"
+yc_subnet_name: "goapp-staging-subnet"
+vm_name_prefix: "staging"
+vm_memory: "2GB"
+vm_cores: 2
+vm_disk_size: 10
